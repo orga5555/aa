@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>napgamect - Trung Tâm Nạp Game Garena Chính Thức</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --theme-primary: #e11d48;
+            --theme-secondary: #be123c;
+            --theme-soft: #fff1f2;
+            --theme-border: #fecdd3;
+            --theme-glow: rgba(225, 29, 72, 0.32);
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            transition: background 0.35s ease;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+        }
+        .step-pill {
+            background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-secondary) 100%);
+            box-shadow: 0 4px 12px var(--theme-glow);
+            transition: all 0.25s ease;
+        }
+        .game-card {
+            transition: all 0.2s ease;
+        }
+        .game-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+        }
+        .game-card.active {
+            border-color: var(--theme-primary);
+            background: var(--theme-soft);
+            box-shadow: 0 0 0 2px var(--theme-border);
+        }
+        .theme-btn {
+            background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-secondary) 100%);
+            box-shadow: 0 10px 24px -6px var(--theme-glow);
+            transition: all 0.25s ease;
+        }
+        .theme-btn:hover {
+            filter: brightness(1.06);
+        }
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .animate-marquee {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marquee 26s linear infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-900 min-h-screen flex flex-col">
+
+    <!-- Thanh thông báo chạy -->
+    <div class="bg-slate-900 text-white text-xs sm:text-sm py-2 overflow-hidden">
+        <div id="marqueeText" class="animate-marquee font-medium">
+            Chào mừng đến với napgamect - Nạp Game Garena uy tín, duyệt nhanh 24/7 qua MB Bank VietQR. Vui lòng đăng nhập tài khoản trước khi đặt đơn!
+        </div>
+    </div>
+
+    <!-- Header (đã bỏ nút Quản Trị Viên trên thanh đầu trang) -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a href="#top" class="flex items-center gap-3 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center text-white shadow-md shadow-rose-500/25">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <div class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                        napgame<span class="text-rose-600">ct</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 hidden sm:block">Trung Tâm Nạp Game Garena Chính Thức</div>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+                <a href="#step-game" class="hover:text-rose-600 transition">Nạp Game Garena</a>
+                <a href="#history-section" class="hover:text-rose-600 transition">Lịch Sử Giao Dịch</a>
+                <a href="#support-section" class="hover:text-rose-600 transition">Hướng Dẫn & Hỗ Trợ</a>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <button id="authButton" onclick="openAuthModal('customer')" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-800 transition shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    <span id="authButtonLabel">Đăng nhập</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Banner chủ đề theo từng tựa game -->
+        <section id="gameHeroBanner" class="relative overflow-hidden rounded-3xl p-5 sm:p-7 text-white shadow-xl transition-all duration-300 bg-gradient-to-r from-indigo-950 via-blue-900 to-rose-700">
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div id="heroGameIcon" class="shrink-0"></div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span id="heroGameBadge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm">HOT</span>
+                            <span class="text-xs text-white/80 font-medium">Nạp Chính Thức • Duyệt Nhanh 24/7</span>
+                        </div>
+                        <h1 id="heroGameTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Liên Quân Mobile</h1>
+                        <p id="heroGameSubtitle" class="text-xs sm:text-sm text-white/85 mt-0.5">Nạp Quân Huy ưu đãi cao, an toàn tuyệt đối qua VietQR MB Bank.</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center gap-3 text-xs font-semibold">
+                    <div class="px-3.5 py-2 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20">⚡ Xử lý siêu tốc</div>
+                    <div class="px-3.5 py-2 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20">🔒 An toàn 100%</div>
+                </div>
+            </div>
+            <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
+            <div class="absolute -left-8 -bottom-12 w-48 h-48 rounded-full bg-black/20 blur-2xl"></div>
+        </section>
+
+        <!-- Bước 1: Chọn Game Garena Cần Nạp -->
+        <section id="step-game" class="glass-card rounded-3xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div class="flex items-center gap-3">
+                    <span class="step-pill w-7 h-7 rounded-lg text-white text-sm font-bold flex items-center justify-center">1</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Chọn Game Garena Cần Nạp</h2>
+                </div>
+                <span class="text-xs sm:text-sm text-slate-500">Chọn tựa game để hiển thị bảng giá ưu đãi</span>
+            </div>
+
+            <div id="gameGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5"></div>
+        </section>
+
+        <!-- Bước 2 & 3: Nhập UID & Chọn Gói Nạp -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-6">
+                <!-- Bước 2 -->
+                <section class="glass-card rounded-3xl p-5 sm:p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="step-pill w-7 h-7 rounded-lg text-white text-sm font-bold flex items-center justify-center">2</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Nhập Thông Tin Nhân Vật</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">UID / OpenID Game *</label>
+                            <div class="flex gap-2">
+                                <input id="playerIdInput" type="text" placeholder="Ví dụ: 1234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                                <button onclick="checkPlayerIdFormat()" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                                    Kiểm tra
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tên nhân vật (tùy chọn)</label>
+                            <input id="playerNameInput" type="text" placeholder="Nhập để đối chiếu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                        </div>
+                    </div>
+                    <p id="playerCheckHint" class="text-xs text-slate-500 mt-2">
+                        Mẹo: Sao chép chính xác UID trong phần hồ sơ nhân vật của game <span id="selectedGameLabel" class="font-semibold text-slate-800">Liên Quân Mobile</span>.
+                    </p>
+                </section>
+
+                <!-- Bước 3 -->
+                <section class="glass-card rounded-3xl p-5 sm:p-6">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="step-pill w-7 h-7 rounded-lg text-white text-sm font-bold flex items-center justify-center">3</span>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Chọn Gói Nạp</h2>
+                        </div>
+                        <span id="packageCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200">0 gói</span>
+                    </div>
+
+                    <div id="packageGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                </section>
+            </div>
+
+            <!-- Bước 4: Thanh Toán VietQR -->
+            <div class="lg:col-span-5">
+                <section class="glass-card rounded-3xl p-5 sm:p-6 sticky top-24">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="step-pill w-7 h-7 rounded-lg text-white text-sm font-bold flex items-center justify-center">4</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Thanh Toán VietQR</h2>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm mb-4">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Game:</span>
+                            <span id="sumGame" class="font-semibold text-slate-900">Liên Quân Mobile</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Gói nạp:</span>
+                            <span id="sumPackage" class="font-semibold text-slate-900">Chưa chọn</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">UID Game:</span>
+                            <span id="sumPlayerId" class="font-semibold text-slate-900">Chưa nhập</span>
+                        </div>
+                        <div class="flex justify-between pt-2 border-t border-slate-200">
+                            <span class="text-slate-600 font-semibold">Số tiền:</span>
+                            <span id="sumAmount" class="text-lg font-extrabold text-rose-600">0đ</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center bg-white border border-slate-200 rounded-2xl p-4 mb-4">
+                        <img id="qrImage" src="https://placehold.co/240x240/f8fafc/0f172a?text=VietQR+MB+Bank" alt="Mã VietQR" class="w-48 h-48 object-contain rounded-xl border border-slate-100" />
+                        <div class="w-full mt-3 space-y-1.5 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Ngân hàng:</span>
+                                <span id="bankNameDisplay" class="font-bold">MB Bank</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-500">Số tài khoản:</span>
+                                <span class="font-bold flex items-center gap-1.5">
+                                    <span id="bankAccDisplay">59974466778899</span>
+                                    <button onclick="copyText(document.getElementById('bankAccDisplay').textContent)" class="text-rose-600 hover:underline font-semibold">Copy</button>
+                                </span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Chủ TK:</span>
+                                <span id="bankOwnerDisplay" class="font-bold">TRINH NHU PHONG</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-500">Nội dung CK:</span>
+                                <span class="font-bold text-rose-600 flex items-center gap-1.5">
+                                    <span id="transferContentDisplay">NAPGAMECT</span>
+                                    <button onclick="copyText(document.getElementById('transferContentDisplay').textContent)" class="text-slate-700 hover:underline font-semibold">Copy</button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="confirmOrderBtn" onclick="confirmTransferAndCreateOrder()" class="theme-btn w-full py-3.5 rounded-2xl text-white font-bold text-sm active:scale-[0.99]">
+                        TÔI ĐÃ CHUYỂN KHOẢN
+                    </button>
+                    <p class="text-[11px] text-center text-slate-500 mt-2">
+                        Yêu cầu đăng nhập tài khoản khách hàng trước khi đặt đơn.
+                    </p>
+                </section>
+            </div>
+        </div>
+
+        <!-- Lịch sử giao dịch của riêng từng tài khoản -->
+        <section id="history-section" class="glass-card rounded-3xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Lịch Sử Giao Dịch Của Bạn</h2>
+                    <p class="text-xs text-slate-500">Chỉ hiển thị các đơn hàng của tài khoản đang đăng nhập.</p>
+                </div>
+                <button onclick="refreshTransactions()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                    Làm mới trạng thái
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500">
+                            <th class="py-2.5 pr-3 font-semibold">Mã Đơn</th>
+                            <th class="py-2.5 pr-3 font-semibold">Game & Gói</th>
+                            <th class="py-2.5 pr-3 font-semibold">UID</th>
+                            <th class="py-2.5 pr-3 font-semibold">Số Tiền</th>
+                            <th class="py-2.5 font-semibold">Trạng Thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentTxBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Hướng dẫn & Hỗ trợ -->
+        <section id="support-section" class="glass-card rounded-3xl p-5 sm:p-6">
+            <h2 class="text-lg font-bold text-slate-900 mb-3">Hướng Dẫn & Hỗ Trợ 24/7</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm text-slate-600">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <div class="font-bold text-slate-900 mb-1">1. Đăng nhập tài khoản</div>
+                    Đăng ký nhanh bằng Họ tên, SĐT và tên tài khoản để hệ thống lưu riêng lịch sử đơn của bạn.
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <div class="font-bold text-slate-900 mb-1">2. Quét QR & chuyển khoản</div>
+                    Chuyển khoản đúng số tiền và nội dung hiển thị để Admin đối soát nhanh nhất.
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <div class="font-bold text-slate-900 mb-1">3. Nhận vật phẩm</div>
+                    Sau khi Admin xác nhận <strong>Thành công</strong>, trạng thái đơn của bạn sẽ tự cập nhật ngay lập tức.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <section id="panelSessionBar" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pb-4">
+        <div class="rounded-2xl bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg border border-slate-700/80">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+                <span id="panelSessionDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span>Đang đăng nhập: <strong id="panelSessionRoleLabel">Quản trị viên</strong></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="panelSessionOpenBtn" onclick="openActivePanel()" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold transition">
+                    Mở Bảng Quản Lý
+                </button>
+                <button onclick="logoutPanelSession()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                    Đăng xuất
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t border-slate-200 bg-white/80 py-5 text-center text-xs text-slate-500">
+        © 2026 napgamect. Trạng thái Supabase: <span id="sbStatusBadge" class="font-semibold text-amber-600">Đang kết nối...</span>
+    </footer>
+
+    <!-- Modal Đăng Nhập (Khách hàng & Quản trị viên) -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+                <h3 class="font-bold text-slate-900">Tài Khoản</h3>
+                <button onclick="closeAuthModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+            </div>
+
+            <div class="flex border-b border-slate-100 text-sm font-semibold">
+                <button id="tabBtnCustomer" onclick="switchAuthTab('customer')" class="flex-1 py-3 border-b-2 border-rose-600 text-rose-600">Khách Hàng</button>
+                <button id="tabBtnRegister" onclick="switchAuthTab('register')" class="flex-1 py-3 border-b-2 border-transparent text-slate-500">Đăng Ký</button>
+                <button id="tabBtnAdmin" onclick="switchAuthTab('admin')" class="flex-1 py-3 border-b-2 border-transparent text-slate-500">Quản Trị Viên</button>
+            </div>
+
+            <div class="p-5">
+                <!-- Đăng nhập khách -->
+                <form id="customerLoginForm" onsubmit="handleCustomerLogin(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tên tài khoản hoặc SĐT</label>
+                        <input id="custLoginUser" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu</label>
+                        <input id="custLoginPass" required type="password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Đăng Nhập</button>
+                </form>
+
+                <!-- Đăng ký khách -->
+                <form id="customerRegisterForm" onsubmit="handleCustomerRegister(event)" class="space-y-3 hidden">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên *</label>
+                            <input id="regFullName" required type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Số điện thoại *</label>
+                            <input id="regPhone" required type="tel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tên tài khoản *</label>
+                        <input id="regUsername" required type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
+                        <input id="regEmail" required type="email" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu *</label>
+                        <input id="regPass" required type="password" minlength="6" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Tạo Tài Khoản</button>
+                </form>
+
+                <!-- Đăng nhập Admin -->
+                <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="space-y-3 hidden">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tài khoản Admin</label>
+                        <input id="adminLoginUser" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu Admin</label>
+                        <input id="adminLoginPass" required type="password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mã PIN bảo mật (6 số)</label>
+                        <input id="adminLoginPin" required type="password" maxlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Xác Thực Vào Quản Trị</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Bảng Quản Trị Admin -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white w-full max-w-5xl max-h-[92vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 bg-slate-900 text-white">
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg">Bảng Quản Trị Viên napgamect</h3>
+                    <p class="text-[11px] text-slate-300">Đồng bộ Supabase Realtime</p>
+                </div>
+                <button onclick="closeAdminModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">Đóng</button>
+            </div>
+
+            <div class="flex border-b border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold overflow-x-auto">
+                <button id="admTabOrders" onclick="switchAdminTab('orders')" class="px-4 py-3 border-b-2 border-rose-600 text-rose-600 whitespace-nowrap">Duyệt Đơn Nạp</button>
+                <button id="admTabPackages" onclick="switchAdminTab('packages')" class="px-4 py-3 border-b-2 border-transparent text-slate-600 whitespace-nowrap">Bảng Giá & Gói Nạp</button>
+                <button id="admTabSettings" onclick="switchAdminTab('settings')" class="px-4 py-3 border-b-2 border-transparent text-slate-600 whitespace-nowrap">VietQR & Bảo Mật Admin</button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
+                <!-- Tab 1: Duyệt đơn -->
+                <div id="adminPanelOrders">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-500">
+                                    <th class="py-2 pr-2">Mã đơn / Thời gian</th>
+                                    <th class="py-2 pr-2">Khách hàng</th>
+                                    <th class="py-2 pr-2">Game / Gói / UID</th>
+                                    <th class="py-2 pr-2">Số tiền</th>
+                                    <th class="py-2 pr-2">Trạng thái</th>
+                                    <th class="py-2">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminOrdersBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Quản lý gói nạp -->
+                <div id="adminPanelPackages" class="hidden space-y-4">
+                    <div class="flex flex-wrap items-center gap-3 justify-between">
+                        <select id="adminGameSelect" onchange="renderAdminPackagesEditor()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold"></select>
+                        <div class="flex gap-2">
+                            <button onclick="addNewPackageRow()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Thêm Gói Mới</button>
+                            <button onclick="saveAdminPackages()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Lưu Bảng Giá Game</button>
+                        </div>
+                    </div>
+                    <div id="adminPackagesList" class="space-y-2"></div>
+                </div>
+
+                <!-- Tab 3: Cài đặt VietQR & Đổi mật khẩu Admin -->
+                <div id="adminPanelSettings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="p-4 rounded-2xl border border-slate-200 space-y-3">
+                        <h4 class="font-bold text-slate-900 text-sm">Thông Tin VietQR & Thông Báo</h4>
+                        <input id="setBankName" placeholder="Tên ngân hàng (MB Bank)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <input id="setBankBin" placeholder="Mã BIN ngân hàng (970422)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <input id="setBankAcc" placeholder="Số tài khoản" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <input id="setBankOwner" placeholder="Chủ tài khoản" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <input id="setPrefix" placeholder="Tiền tố CK (NAPGAMECT)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <textarea id="setMarquee" rows="2" placeholder="Thông báo chạy trên đầu trang" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                        <button onclick="saveStoreSettings()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Lưu Cài Đặt Cửa Hàng</button>
+                    </div>
+
+                    <div class="p-4 rounded-2xl border border-slate-200 space-y-3">
+                        <h4 class="font-bold text-slate-900 text-sm">Đổi Tài Khoản, Mật Khẩu & PIN Admin (Đồng Bộ Supabase)</h4>
+                        <input id="newAdminUser" placeholder="Username Admin mới" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <input id="newAdminPass" type="password" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <input id="newAdminPin" type="password" maxlength="6" placeholder="Mã PIN 6 số mới" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <button onclick="updateAdminCredentials()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Cập Nhật Bảo Mật Admin</button>
+                        <p class="text-[11px] text-slate-500">
+                            Thông tin Admin mới sẽ được lưu vào bảng <code>store_settings</code> (id: <code>admin_creds</code>) trên Supabase để bạn đăng nhập được trên mọi thiết bị.
+                        </p>
+
+                        <hr class="border-slate-200 my-2" />
+
+                        <h4 class="font-bold text-slate-900 text-sm">Tài Khoản Nhân Viên (Chỉ Xem & Duyệt Đơn)</h4>
+                        <input id="newStaffUser" placeholder="Username nhân viên (mặc định: nhanvien)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <input id="newStaffPass" type="password" placeholder="Mật khẩu nhân viên (tối thiểu 6 ký tự)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <input id="newStaffPin" type="password" maxlength="6" placeholder="Mã PIN 6 số (mặc định: 654321)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                        <button onclick="updateStaffCredentials()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Cập Nhật Tài Khoản Nhân Viên</button>
+                        <p class="text-[11px] text-slate-500">
+                            Tài khoản này chỉ được xem & bấm Duyệt/Từ chối đơn, không có quyền sửa bảng giá hay cài đặt Admin (đồng bộ qua <code>store_settings</code> id: <code>staff_creds</code>).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Giao Diện Riêng Cho Tài Khoản Nhân Viên (Chỉ Xem & Duyệt Đơn) -->
+    <div id="staffModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 bg-emerald-700 text-white">
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg">Cổng Nhân Viên Duyệt Đơn</h3>
+                    <p class="text-[11px] text-emerald-100">Chỉ có quyền xem danh sách và xác nhận đơn nạp</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="refreshTransactions()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold">Làm mới</button>
+                    <button onclick="logoutPanelSession()" class="px-3 py-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-600 text-xs font-semibold">Đăng xuất</button>
+                    <button onclick="closeStaffModal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">Đóng</button>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500">
+                                <th class="py-2 pr-2">Mã đơn</th>
+                                <th class="py-2 pr-2">Khách hàng</th>
+                                <th class="py-2 pr-2">Game / Gói / UID</th>
+                                <th class="py-2 pr-2">Số tiền</th>
+                                <th class="py-2 pr-2">Trạng thái</th>
+                                <th class="py-2">Xác nhận</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffOrdersBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm"></div>
+
+    <script>
+        // =========================
+        // 1. CẤU HÌNH HỆ THỐNG
+        // =========================
+        const EMBEDDED_SERVER_CONFIG = {
+            sb_url: 'https://uejxarzecozmyuzghkhi.supabase.co',
+            sb_key: 'sb_publishable_EfzwCGF7YqmhjNpO1756Iw_JDtFfZmt',
+            tg_token: '9284481792:AAGWxvKmGLApRvrkWmz8BKqcKvmRq2Yzsv4',
+            tg_chat_id: '6068873351'
+        };
+
+        const STORAGE_KEYS = {
+            CURRENT_USER: 'napgamect_current_user',
+            ADMIN_CREDS: 'napgamect_admin_creds',
+            STAFF_CREDS: 'napgamect_staff_creds',
+            PANEL_SESSION: 'napgamect_panel_session',
+            SETTINGS: 'napgamect_store_settings'
+        };
+
+        const GAMES = [
+            {
+                id: 'lq',
+                name: 'Liên Quân Mobile',
+                unit: 'Quân Huy',
+                badge: 'HOT',
+                badgeColor: 'bg-rose-600',
+                theme: {
+                    primary: '#2563eb',
+                    secondary: '#1e3a8a',
+                    soft: '#eff6ff',
+                    border: '#bfdbfe',
+                    glow: 'rgba(37, 99, 235, 0.30)',
+                    hero: 'from-indigo-950 via-blue-900 to-sky-700',
+                    subtitle: 'Nạp Quân Huy ưu đãi cao, an toàn tuyệt đối qua VietQR MB Bank.'
+                }
+            },
+            {
+                id: 'ff',
+                name: 'Free Fire',
+                unit: 'Kim Cương',
+                badge: 'PHỔ BIẾN',
+                badgeColor: 'bg-orange-500',
+                theme: {
+                    primary: '#ea580c',
+                    secondary: '#b91c1c',
+                    soft: '#fff7ed',
+                    border: '#fed7aa',
+                    glow: 'rgba(234, 88, 12, 0.32)',
+                    hero: 'from-stone-950 via-red-900 to-orange-600',
+                    subtitle: 'Nạp Kim Cương Free Fire tốc độ cao, hỗ trợ 24/7.'
+                }
+            },
+            {
+                id: 'df',
+                name: 'Garena Delta Force',
+                unit: 'Delta Coins',
+                badge: 'HOT FPS',
+                badgeColor: 'bg-emerald-600',
+                theme: {
+                    primary: '#059669',
+                    secondary: '#064e3b',
+                    soft: '#ecfdf5',
+                    border: '#a7f3d0',
+                    glow: 'rgba(5, 150, 105, 0.32)',
+                    hero: 'from-slate-950 via-emerald-950 to-teal-700',
+                    subtitle: 'Nạp Delta Coins chuẩn FPS chiến thuật, đối soát nhanh.'
+                }
+            },
+            {
+                id: 'fc',
+                name: 'FC Mobile',
+                unit: 'FC Points',
+                badge: 'HOT',
+                badgeColor: 'bg-lime-600',
+                theme: {
+                    primary: '#65a30d',
+                    secondary: '#0f766e',
+                    soft: '#f7fee7',
+                    border: '#d9f99d',
+                    glow: 'rgba(101, 163, 13, 0.30)',
+                    hero: 'from-teal-950 via-emerald-800 to-lime-600',
+                    subtitle: 'Nạp FC Points nâng cấp đội hình trong mơ ngay hôm nay.'
+                }
+            },
+            {
+                id: 'ct',
+                name: 'Cái Thế Tranh Hùng',
+                unit: 'Nguyên Bảo',
+                badge: 'MỚI',
+                badgeColor: 'bg-amber-600',
+                theme: {
+                    primary: '#d97706',
+                    secondary: '#991b1b',
+                    soft: '#fffbeb',
+                    border: '#fde68a',
+                    glow: 'rgba(217, 119, 6, 0.32)',
+                    hero: 'from-red-950 via-amber-900 to-yellow-600',
+                    subtitle: 'Nạp Nguyên Bảo Tam Quốc uy tín, nhận quà nhanh chóng.'
+                }
+            },
+            {
+                id: 'mb',
+                name: 'Moonlight Blade M',
+                unit: 'Điểm Kim',
+                badge: 'VIP',
+                badgeColor: 'bg-violet-600',
+                theme: {
+                    primary: '#7c3aed',
+                    secondary: '#312e81',
+                    soft: '#f5f3ff',
+                    border: '#ddd6fe',
+                    glow: 'rgba(124, 58, 237, 0.32)',
+                    hero: 'from-slate-950 via-indigo-950 to-purple-700',
+                    subtitle: 'Nạp Điểm Kim kiếm hiệp chuẩn VIP, bảo mật tuyệt đối.'
+                }
+            }
+        ];
+
+        const DEFAULT_PACKAGES = {
+            lq: [
+                { name: '40 Quân Huy', price: 20000, bonus: 'Tặng +4' },
+                { name: '100 Quân Huy', price: 50000, bonus: 'Tặng +10' },
+                { name: '200 Quân Huy', price: 100000, bonus: 'Tặng +25' },
+                { name: '400 Quân Huy', price: 200000, bonus: 'Tặng +60' }
+            ],
+            ff: [
+                { name: '115 Kim Cương', price: 20000, bonus: 'Hot' },
+                { name: '285 Kim Cương', price: 50000, bonus: 'Tặng +30' },
+                { name: '580 Kim Cương', price: 100000, bonus: 'Tặng +65' }
+            ],
+            df: [
+                { name: '120 Delta Coins', price: 20000, bonus: '' },
+                { name: '320 Delta Coins', price: 50000, bonus: 'Hot' }
+            ],
+            fc: [
+                { name: '100 FC Points', price: 20000, bonus: '' },
+                { name: '500 FC Points', price: 100000, bonus: 'VIP' }
+            ],
+            ct: [
+                { name: '200 Nguyên Bảo', price: 20000, bonus: '' },
+                { name: '1000 Nguyên Bảo', price: 100000, bonus: 'Mới' }
+            ],
+            mb: [
+                { name: '100 Điểm Kim', price: 20000, bonus: '' },
+                { name: '500 Điểm Kim', price: 100000, bonus: 'VIP' }
+            ]
+        };
+
+        let supabaseClient = null;
+        let selectedGameId = 'lq';
+        let selectedPackage = null;
+        function generateOrderCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return 'DH' + code;
+        }
+        let storeSettings = {
+            bank_bin: '970422',
+            bank_name: 'MB Bank',
+            bank_acc: '59974466778899',
+            bank_owner: 'TRINH NHU PHONG',
+            transfer_prefix: 'NAPGAMECT',
+            marquee_text: 'Chào mừng đến với napgamect - Nạp Game Garena uy tín, duyệt nhanh 24/7 qua MB Bank VietQR. Vui lòng đăng nhập tài khoản trước khi đặt đơn!'
+        };
+        let remoteTelegramConfig = {
+            tg_token: EMBEDDED_SERVER_CONFIG.tg_token,
+            tg_chat_id: EMBEDDED_SERVER_CONFIG.tg_chat_id
+        };
+        let currentOrderCode = generateOrderCode();
+        let allPackages = JSON.parse(JSON.stringify(DEFAULT_PACKAGES));
+        let allTransactions = [];
+        let remoteAdminCreds = null;
+        let remoteStaffCreds = null;
+        let currentPanelRole = 'admin';
+        function getPanelSession() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.PANEL_SESSION);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+        function setPanelSession(role, username) {
+            try {
+                if (role) {
+                    localStorage.setItem(STORAGE_KEYS.PANEL_SESSION, JSON.stringify({ role, username }));
+                } else {
+                    localStorage.removeItem(STORAGE_KEYS.PANEL_SESSION);
+                }
+            } catch (e) {}
+            renderPanelSessionBar();
+        }
+        function renderPanelSessionBar() {
+            const bar = document.getElementById('panelSessionBar');
+            const label = document.getElementById('panelSessionRoleLabel');
+            const openBtn = document.getElementById('panelSessionOpenBtn');
+            const dot = document.getElementById('panelSessionDot');
+            if (!bar) return;
+            const session = getPanelSession();
+            if (!session || !session.role) {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+            if (session.role === 'staff') {
+                label.textContent = `Nhân viên (${session.username || 'nhanvien'})`;
+                openBtn.textContent = 'Mở Cổng Nhân Viên';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+            } else {
+                label.textContent = `Quản trị viên (${session.username || 'admin'})`;
+                openBtn.textContent = 'Mở Bảng Admin';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+            }
+        }
+        function openActivePanel() {
+            const session = getPanelSession();
+            if (!session) return;
+            if (session.role === 'staff') {
+                openStaffModal();
+            } else {
+                openAdminModal();
+            }
+        }
+        function logoutPanelSession() {
+            setPanelSession(null);
+            closeAdminModal();
+            closeStaffModal();
+            showToast('Đã đăng xuất phiên Quản trị / Nhân viên.', 'info');
+        }
+
+        function formatVND(amount) {
+            return Number(amount || 0).toLocaleString('vi-VN') + 'đ';
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const el = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-slate-900',
+                info: 'bg-slate-900 text-white'
+            };
+            el.className = `px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+
+        function copyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép: ' + text, 'success');
+            } catch (e) {
+                showToast('Không thể sao chép tự động', 'warning');
+            }
+            ta.remove();
+        }
+
+        function getCurrentUser() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function isOrderOwnedByUser(order, user) {
+            if (!user) return false;
+            const uName = (user.username || '').trim().toLowerCase();
+            const uPhone = (user.phone || '').trim();
+            const oName = (order.buyer_username || '').trim().toLowerCase();
+            const oPhone = (order.buyer_phone || '').trim();
+            return (uName && oName && uName === oName) || (uPhone && oPhone && uPhone === oPhone);
+        }
+
+        // =========================
+        // 3. ĐỒNG BỘ TÀI KHOẢN ADMIN QUA SUPABASE
+        // =========================
+        function getAdminCreds() {
+            if (remoteAdminCreds && remoteAdminCreds.username && remoteAdminCreds.passwordHash) {
+                return remoteAdminCreds;
+            }
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.ADMIN_CREDS);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { username: 'admin', passwordHash: btoa('admin123'), pin: '123456' };
+        }
+
+        async function saveAdminCredsToSupabase(creds) {
+            if (!supabaseClient) return false;
+            try {
+                const payload = {
+                    id: 'admin_creds',
+                    bank_bin: creds.username,
+                    bank_name: 'ADMIN_CREDS',
+                    bank_acc: creds.passwordHash,
+                    bank_owner: String(creds.pin || '123456'),
+                    transfer_prefix: 'ADMIN',
+                    marquee_text: 'Đồng bộ tài khoản quản trị viên',
+                    bank_enabled: true
+                };
+                const { error } = await supabaseClient
+                    .from('store_settings')
+                    .upsert(payload, { onConflict: 'id' });
+                if (error) return false;
+                remoteAdminCreds = creds;
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function pullAdminCredsFromSupabase() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('store_settings')
+                    .select('*')
+                    .eq('id', 'admin_creds')
+                    .maybeSingle();
+                if (!error && data && data.bank_bin && data.bank_acc) {
+                    remoteAdminCreds = {
+                        username: data.bank_bin,
+                        passwordHash: data.bank_acc,
+                        pin: data.bank_owner || '123456'
+                    };
+                    localStorage.setItem(STORAGE_KEYS.ADMIN_CREDS, JSON.stringify(remoteAdminCreds));
+                }
+            } catch (e) {}
+        }
+
+        function getStaffCreds() {
+            if (remoteStaffCreds && remoteStaffCreds.username && remoteStaffCreds.passwordHash) {
+                return remoteStaffCreds;
+            }
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.STAFF_CREDS);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { username: 'nhanvien', passwordHash: btoa('nv123456'), pin: '654321' };
+        }
+
+        async function saveStaffCredsToSupabase(creds) {
+            if (!supabaseClient) return false;
+            try {
+                const payload = {
+                    id: 'staff_creds',
+                    bank_bin: creds.username,
+                    bank_name: 'STAFF_CREDS',
+                    bank_acc: creds.passwordHash,
+                    bank_owner: String(creds.pin || '654321'),
+                    transfer_prefix: 'STAFF',
+                    marquee_text: 'Đồng bộ tài khoản nhân viên duyệt đơn',
+                    bank_enabled: true
+                };
+                const { error } = await supabaseClient
+                    .from('store_settings')
+                    .upsert(payload, { onConflict: 'id' });
+                if (error) return false;
+                remoteStaffCreds = creds;
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function pullStaffCredsFromSupabase() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('store_settings')
+                    .select('*')
+                    .eq('id', 'staff_creds')
+                    .maybeSingle();
+                if (!error && data && data.bank_bin && data.bank_acc) {
+                    remoteStaffCreds = {
+                        username: data.bank_bin,
+                        passwordHash: data.bank_acc,
+                        pin: data.bank_owner || '654321'
+                    };
+                    localStorage.setItem(STORAGE_KEYS.STAFF_CREDS, JSON.stringify(remoteStaffCreds));
+                }
+            } catch (e) {}
+        }
+
+        // =========================
+        // 4. KẾT NỐI SUPABASE & DỮ LIỆU
+        // =========================
+        async function initSupabaseConnection() {
+            const badge = document.getElementById('sbStatusBadge');
+            try {
+                if (window.supabase && EMBEDDED_SERVER_CONFIG.sb_url && EMBEDDED_SERVER_CONFIG.sb_key) {
+                    supabaseClient = window.supabase.createClient(
+                        EMBEDDED_SERVER_CONFIG.sb_url,
+                        EMBEDDED_SERVER_CONFIG.sb_key
+                    );
+                    if (badge) {
+                        badge.textContent = 'Đã kết nối online';
+                        badge.className = 'font-semibold text-emerald-600';
+                    }
+                    await pullAdminCredsFromSupabase();
+                    await pullStaffCredsFromSupabase();
+                    await pullStoreSettingsFromSupabase();
+                    await pullPackagesFromSupabase();
+                    await refreshTransactions();
+
+                    // Tự động làm mới đơn hàng mỗi 8 giây (an toàn trong cả preview iframe)
+                    setInterval(() => refreshTransactions(), 8000);
+                }
+            } catch (e) {
+                if (badge) {
+                    badge.textContent = 'Chế độ cục bộ';
+                    badge.className = 'font-semibold text-amber-600';
+                }
+            }
+        }
+
+        async function pullStoreSettingsFromSupabase() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('store_settings')
+                    .select('*')
+                    .eq('id', 'main')
+                    .maybeSingle();
+                if (!error && data) {
+                    storeSettings = {
+                        bank_bin: data.bank_bin || storeSettings.bank_bin,
+                        bank_name: data.bank_name || storeSettings.bank_name,
+                        bank_acc: data.bank_acc || storeSettings.bank_acc,
+                        bank_owner: data.bank_owner || storeSettings.bank_owner,
+                        transfer_prefix: data.transfer_prefix || storeSettings.transfer_prefix,
+                        marquee_text: data.marquee_text || storeSettings.marquee_text
+                    };
+                    if (data.tg_token && data.tg_chat_id) {
+                        remoteTelegramConfig = {
+                            tg_token: data.tg_token,
+                            tg_chat_id: data.tg_chat_id
+                        };
+                    }
+                    applyStoreSettingsToUI();
+                }
+            } catch (e) {}
+        }
+
+        async function pullPackagesFromSupabase() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient.from('game_packages').select('*');
+                if (!error && Array.isArray(data) && data.length > 0) {
+                    data.forEach(row => {
+                        if (row.game_id && Array.isArray(row.packages_json)) {
+                            allPackages[row.game_id] = row.packages_json;
+                        }
+                    });
+                    renderPackages();
+                }
+            } catch (e) {}
+        }
+
+        async function refreshTransactions() {
+            if (!supabaseClient) {
+                renderRecentTransactions();
+                renderAdminOrders();
+                renderStaffOrders();
+                return;
+            }
+            try {
+                await cleanupOldSuccessOrders();
+                const { data, error } = await supabaseClient
+                    .from('transactions')
+                    .select('*')
+                    .order('created_at', { ascending: false })
+                    .limit(100);
+                if (!error && Array.isArray(data)) {
+                    allTransactions = data;
+                    renderRecentTransactions();
+                    renderAdminOrders();
+                    renderStaffOrders();
+                }
+            } catch (e) {}
+        }
+
+        // Tự động xóa hẳn các đơn đã duyệt thành công sau 3 ngày
+        async function cleanupOldSuccessOrders() {
+            if (!supabaseClient) return;
+            try {
+                const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
+                await supabaseClient
+                    .from('transactions')
+                    .delete()
+                    .eq('status', 'success')
+                    .lt('created_at', threeDaysAgo);
+            } catch (e) {}
+        }
+
+        // =========================
+        // 5. HIỂN THỊ GIAO DIỆN
+        // =========================
+        function getGameIconMarkup(gameId) {
+            const icons = {
+                lq: `
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-950 via-indigo-900 to-amber-500 p-0.5 shadow-lg shadow-blue-900/30 mx-auto">
+                        <div class="w-full h-full rounded-[14px] bg-slate-950/80 flex items-center justify-center">
+                            <svg class="w-9 h-9 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 4.5l2.5 5H13v6h-2v-6H9.5l2.5-5z"/>
+                            </svg>
+                        </div>
+                    </div>`,
+                ff: `
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-600 via-orange-500 to-amber-400 p-0.5 shadow-lg shadow-orange-600/30 mx-auto">
+                        <div class="w-full h-full rounded-[14px] bg-gradient-to-br from-orange-600 to-red-700 flex items-center justify-center">
+                            <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"/>
+                            </svg>
+                        </div>
+                    </div>`,
+                df: `
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-600 to-slate-900 p-0.5 shadow-lg shadow-emerald-600/30 mx-auto">
+                        <div class="w-full h-full rounded-[14px] bg-slate-950 flex flex-col items-center justify-center">
+                            <svg class="w-8 h-8 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linejoin="round" d="M12 3L3 19h18L12 3z"/>
+                                <path stroke-linecap="round" d="M12 10v5"/>
+                            </svg>
+                            <span class="text-[8px] font-black tracking-widest text-emerald-300 leading-none">DELTA</span>
+                        </div>
+                    </div>`,
+                fc: `
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-700 via-emerald-500 to-lime-400 p-0.5 shadow-lg shadow-lime-600/30 mx-auto">
+                        <div class="w-full h-full rounded-[14px] bg-slate-900/70 flex flex-col items-center justify-center">
+                            <svg class="w-7 h-7 text-lime-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="6" y="2" width="12" height="20" rx="2"/>
+                                <circle cx="12" cy="11" r="3" fill="currentColor"/>
+                            </svg>
+                            <span class="text-[7px] font-extrabold text-white mt-0.5">FC MOBILE</span>
+                        </div>
+                    </div>`,
+                ct: `
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-800 via-amber-600 to-yellow-400 p-0.5 shadow-lg shadow-amber-600/30 mx-auto">
+                        <div class="w-full h-full rounded-[14px] bg-red-950/90 flex items-center justify-center">
+                            <svg class="w-9 h-9 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/>
+                                <path d="M9 12h6M12 9v6"/>
+                            </svg>
+                        </div>
+                    </div>`,
+                mb: `
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-900 via-purple-700 to-fuchsia-400 p-0.5 shadow-lg shadow-purple-600/30 mx-auto">
+                        <div class="w-full h-full rounded-[14px] bg-slate-950/85 flex items-center justify-center">
+                            <svg class="w-9 h-9 text-violet-200" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+                            </svg>
+                        </div>
+                    </div>`
+            };
+            return icons[gameId] || icons.lq;
+        }
+
+        function getCurrencyIconMarkup(gameId) {
+            const icons = {
+                lq: `
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-600 p-0.5 shadow-sm shadow-amber-500/30 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L4 7v10l8 5 8-5V7l-8-5zm0 3.2l5 3.1v6.4l-5 3.1-5-3.1V8.3l5-3.1z"/>
+                            <path d="M12 7l2.5 5H13v4h-2v-4H9.5L12 7z"/>
+                        </svg>
+                    </span>`,
+                ff: `
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-300 via-cyan-400 to-blue-600 p-0.5 shadow-sm shadow-sky-500/30 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L4.5 9.5 12 22l7.5-12.5L12 2zm0 3.3l4.6 4.2H7.4L12 5.3z"/>
+                        </svg>
+                    </span>`,
+                df: `
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-300 via-emerald-500 to-teal-700 p-0.5 shadow-sm shadow-emerald-500/30 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="12" cy="12" r="8"/>
+                            <path stroke-linejoin="round" d="M12 7l-4 8h8l-4-8z"/>
+                        </svg>
+                    </span>`,
+                fc: `
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-lime-300 via-emerald-500 to-teal-700 p-0.5 shadow-sm shadow-lime-500/30 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3l2.6 2-.8 3.2h-3.6L9.4 7 12 5zm-5 7l2.2-1.6L11 13.5 8.5 16H6l1-4zm10 4h-2.5L12 13.5l1.8-3.1L16 12l1 4z"/>
+                        </svg>
+                    </span>`,
+                ct: `
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-300 via-amber-500 to-red-600 p-0.5 shadow-sm shadow-amber-500/30 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M4 13c0-3 3.5-5 8-5s8 2 8 5c0 2.5-2.5 5-8 5s-8-2.5-8-5zm4-5.5c0-1.4 1.8-2.5 4-2.5s4 1.1 4 2.5c-1.2-.3-2.6-.5-4-.5s-2.8.2-4 .5z"/>
+                        </svg>
+                    </span>`,
+                mb: `
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-300 via-purple-500 to-indigo-700 p-0.5 shadow-sm shadow-purple-500/30 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2z"/>
+                        </svg>
+                    </span>`
+            };
+            return icons[gameId] || icons.lq;
+        }
+
+        function renderGames() {
+            const grid = document.getElementById('gameGrid');
+            if (!grid) return;
+            grid.innerHTML = GAMES.map(game => {
+                const isActive = game.id === selectedGameId;
+                return `
+                    <button onclick="selectGame('${game.id}')" class="game-card relative p-4 rounded-2xl border-2 text-center bg-white ${isActive ? 'active' : 'border-slate-200'}">
+                        <span class="absolute top-2.5 right-2.5 text-[10px] font-extrabold text-white px-2 py-0.5 rounded-full ${game.badgeColor} shadow-sm">
+                            ${game.badge}
+                        </span>
+                        <div class="mt-2 mb-3">${getGameIconMarkup(game.id)}</div>
+                        <div class="font-bold text-slate-900 text-xs sm:text-sm leading-snug">${game.name}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${game.unit}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function applyGameTheme(gameId) {
+            const game = GAMES.find(g => g.id === gameId) || GAMES[0];
+            const t = game.theme;
+            const root = document.documentElement;
+            root.style.setProperty('--theme-primary', t.primary);
+            root.style.setProperty('--theme-secondary', t.secondary);
+            root.style.setProperty('--theme-soft', t.soft);
+            root.style.setProperty('--theme-border', t.border);
+            root.style.setProperty('--theme-glow', t.glow);
+
+            const banner = document.getElementById('gameHeroBanner');
+            if (banner) {
+                banner.className = `relative overflow-hidden rounded-3xl p-5 sm:p-7 text-white shadow-xl transition-all duration-300 bg-gradient-to-r ${t.hero}`;
+            }
+            const icon = document.getElementById('heroGameIcon');
+            if (icon) icon.innerHTML = getGameIconMarkup(game.id);
+            const title = document.getElementById('heroGameTitle');
+            if (title) title.textContent = game.name;
+            const sub = document.getElementById('heroGameSubtitle');
+            if (sub) sub.textContent = t.subtitle;
+            const badge = document.getElementById('heroGameBadge');
+            if (badge) badge.textContent = game.badge;
+        }
+
+        function selectGame(gameId) {
+            selectedGameId = gameId;
+            selectedPackage = null;
+            applyGameTheme(gameId);
+            renderGames();
+            renderPackages();
+            updateOrderSummary();
+        }
+
+        function renderPackages() {
+            const grid = document.getElementById('packageGrid');
+            const badge = document.getElementById('packageCountBadge');
+            if (!grid) return;
+            const list = allPackages[selectedGameId] || [];
+            if (badge) badge.textContent = list.length + ' gói';
+            if (!selectedPackage && list.length > 0) selectedPackage = list[0];
+            grid.innerHTML = list.map((p, idx) => {
+                const isSelected = selectedPackage && selectedPackage.name === p.name && selectedPackage.price === p.price;
+                return `
+                    <button onclick="selectPackage(${idx})" class="text-left p-3.5 rounded-2xl border transition flex items-start gap-2.5 ${isSelected ? 'border-rose-500 bg-rose-50 ring-2 ring-rose-500/20' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                        ${getCurrencyIconMarkup(selectedGameId)}
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-1 mb-1">
+                                <span class="font-bold text-slate-900 text-xs sm:text-sm leading-tight">${p.name}</span>
+                                ${p.bonus ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 shrink-0">${p.bonus}</span>` : ''}
+                            </div>
+                            <div class="text-sm font-extrabold text-rose-600">${formatVND(p.price)}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+            updateOrderSummary();
+        }
+
+        function selectPackage(index) {
+            const list = allPackages[selectedGameId] || [];
+            if (list[index]) {
+                selectedPackage = list[index];
+                renderPackages();
+            }
+        }
+
+        function checkPlayerIdFormat() {
+            const uid = (document.getElementById('playerIdInput')?.value || '').trim();
+            const hint = document.getElementById('playerCheckHint');
+            if (!hint) return;
+            if (!uid || uid.length < 5) {
+                hint.innerHTML = '<span class="text-rose-600 font-semibold">Vui lòng nhập UID hợp lệ (tối thiểu 5 ký tự).</span>';
+                return;
+            }
+            hint.innerHTML = `<span class="text-emerald-600 font-semibold">UID "${uid}" hợp lệ, sẵn sàng nạp!</span>`;
+            updateOrderSummary();
+        }
+
+        function applyStoreSettingsToUI() {
+            const marquee = document.getElementById('marqueeText');
+            if (marquee) marquee.textContent = storeSettings.marquee_text;
+            const bName = document.getElementById('bankNameDisplay');
+            const bAcc = document.getElementById('bankAccDisplay');
+            const bOwner = document.getElementById('bankOwnerDisplay');
+            if (bName) bName.textContent = storeSettings.bank_name;
+            if (bAcc) bAcc.textContent = storeSettings.bank_acc;
+            if (bOwner) bOwner.textContent = storeSettings.bank_owner;
+            updateOrderSummary();
+        }
+
+        function updateOrderSummary() {
+            const game = GAMES.find(g => g.id === selectedGameId) || GAMES[0];
+            const uid = (document.getElementById('playerIdInput')?.value || '').trim();
+            const amount = selectedPackage ? Number(selectedPackage.price) : 0;
+            const transferContent = `${storeSettings.transfer_prefix} ${currentOrderCode}${uid ? ' ' + uid : ''}`;
+
+            document.getElementById('selectedGameLabel').textContent = game.name;
+            document.getElementById('sumGame').textContent = game.name;
+            document.getElementById('sumPackage').textContent = selectedPackage ? selectedPackage.name : 'Chưa chọn';
+            document.getElementById('sumPlayerId').textContent = uid || 'Chưa nhập';
+            document.getElementById('sumAmount').textContent = formatVND(amount);
+            document.getElementById('transferContentDisplay').textContent = transferContent;
+
+            const qrImg = document.getElementById('qrImage');
+            if (qrImg && storeSettings.bank_bin && storeSettings.bank_acc) {
+                const encodedInfo = encodeURIComponent(transferContent);
+                const encodedName = encodeURIComponent(storeSettings.bank_owner);
+                qrImg.src = `https://img.vietqr.io/image/${storeSettings.bank_bin}-${storeSettings.bank_acc}-compact2.png?amount=${amount}&addInfo=${encodedInfo}&accountName=${encodedName}`;
+            }
+        }
+
+        function renderAuthBadge() {
+            const user = getCurrentUser();
+            const label = document.getElementById('authButtonLabel');
+            const btn = document.getElementById('authButton');
+            if (!label || !btn) return;
+            if (user) {
+                label.textContent = user.username + ' (Đăng xuất)';
+                btn.onclick = () => {
+                    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+                    renderAuthBadge();
+                    renderRecentTransactions();
+                    showToast('Đã đăng xuất tài khoản', 'info');
+                };
+            } else {
+                label.textContent = 'Đăng nhập';
+                btn.onclick = () => openAuthModal('customer');
+            }
+        }
+
+        function renderRecentTransactions() {
+            const tbody = document.getElementById('recentTxBody');
+            if (!tbody) return;
+            const user = getCurrentUser();
+            if (!user) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500">Vui lòng <button onclick="openAuthModal('customer')" class="text-rose-600 font-bold underline">đăng nhập</button> để xem lịch sử giao dịch của riêng bạn.</td></tr>`;
+                return;
+            }
+            const mine = allTransactions.filter(t => isOrderOwnedByUser(t, user));
+            if (mine.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500">Bạn chưa có đơn hàng nào.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = mine.map(t => {
+                const statusBadge = t.status === 'success'
+                    ? `<span class="px-2 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Thành công</span>`
+                    : t.status === 'failed'
+                    ? `<span class="px-2 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">Từ chối</span>`
+                    : `<span class="px-2 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Chờ duyệt</span>`;
+                return `
+                    <tr>
+                        <td class="py-3 pr-3 font-mono font-bold text-slate-800">${t.order_code}</td>
+                        <td class="py-3 pr-3">
+                            <div class="font-semibold text-slate-900">${t.game_name}</div>
+                            <div class="text-[11px] text-slate-500">${t.package_name}</div>
+                        </td>
+                        <td class="py-3 pr-3 font-mono text-slate-700">${t.player_id}</td>
+                        <td class="py-3 pr-3 font-bold text-rose-600">${formatVND(t.amount)}</td>
+                        <td class="py-3">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =========================
+        // 6. TẠO ĐƠN & TELEGRAM
+        // =========================
+        async function notifyTelegramOrder(order) {
+            const token = remoteTelegramConfig.tg_token || EMBEDDED_SERVER_CONFIG.tg_token;
+            const chatId = remoteTelegramConfig.tg_chat_id || EMBEDDED_SERVER_CONFIG.tg_chat_id;
+            if (!token || !chatId) return;
+            const text = [
+                'DON HANG MOI - NAPGAMECT',
+                `Ma don: ${order.order_code}`,
+                `Khach: ${order.buyer_fullname || order.buyer_username} (${order.buyer_phone || 'N/A'})`,
+                `Game: ${order.game_name}`,
+                `Goi: ${order.package_name}`,
+                `UID: ${order.player_id}`,
+                `So tien: ${formatVND(order.amount)}`,
+                `Noi dung CK: ${order.transfer_content}`
+            ].join('\n');
+            try {
+                await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: chatId, text })
+                });
+            } catch (e) {}
+        }
+
+        async function confirmTransferAndCreateOrder() {
+            const user = getCurrentUser();
+            if (!user) {
+                showToast('Vui lòng đăng nhập tài khoản trước khi đặt đơn!', 'warning');
+                openAuthModal('customer');
+                return;
+            }
+            const uid = (document.getElementById('playerIdInput')?.value || '').trim();
+            if (!uid) {
+                showToast('Vui lòng nhập UID / OpenID game!', 'warning');
+                document.getElementById('playerIdInput')?.focus();
+                return;
+            }
+            if (!selectedPackage) {
+                showToast('Vui lòng chọn gói nạp!', 'warning');
+                return;
+            }
+            const game = GAMES.find(g => g.id === selectedGameId) || GAMES[0];
+            const order = {
+                order_code: currentOrderCode,
+                game_name: game.name,
+                player_id: uid,
+                player_name: (document.getElementById('playerNameInput')?.value || '').trim(),
+                buyer_username: user.username,
+                buyer_phone: user.phone || '',
+                buyer_fullname: user.full_name || user.username,
+                bank_info: `${storeSettings.bank_name} - ${storeSettings.bank_acc}`,
+                transfer_content: document.getElementById('transferContentDisplay').textContent,
+                package_name: selectedPackage.name,
+                amount: Number(selectedPackage.price),
+                status: 'pending'
+            };
+
+            if (!supabaseClient) {
+                showToast('Chưa kết nối được Supabase.', 'error');
+                return;
+            }
+
+            const { error } = await supabaseClient.from('transactions').insert([order]);
+            if (error) {
+                showToast('Chưa ghi được đơn lên Supabase: ' + error.message, 'error');
+                return;
+            }
+
+            await notifyTelegramOrder(order);
+            showToast('Đặt đơn thành công! Đang chờ Admin xác nhận.', 'success');
+            currentOrderCode = generateOrderCode();
+            updateOrderSummary();
+            await refreshTransactions();
+        }
+
+        // =========================
+        // 7. MODAL ĐĂNG NHẬP / ĐĂNG KÝ
+        // =========================
+        function openAuthModal(tab = 'customer') {
+            document.getElementById('authModal').classList.remove('hidden');
+            switchAuthTab(tab);
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+        }
+
+        function switchAuthTab(tab) {
+            const tabs = {
+                customer: ['tabBtnCustomer', 'customerLoginForm'],
+                register: ['tabBtnRegister', 'customerRegisterForm'],
+                admin: ['tabBtnAdmin', 'adminLoginForm']
+            };
+            Object.entries(tabs).forEach(([key, [btnId, formId]]) => {
+                const btn = document.getElementById(btnId);
+                const form = document.getElementById(formId);
+                if (key === tab) {
+                    btn.className = 'flex-1 py-3 border-b-2 border-rose-600 text-rose-600';
+                    form.classList.remove('hidden');
+                } else {
+                    btn.className = 'flex-1 py-3 border-b-2 border-transparent text-slate-500';
+                    form.classList.add('hidden');
+                }
+            });
+        }
+
+        async function handleCustomerLogin(e) {
+            e.preventDefault();
+            const userInput = document.getElementById('custLoginUser').value.trim();
+            const passInput = document.getElementById('custLoginPass').value;
+            if (!supabaseClient) {
+                showToast('Chưa kết nối Supabase.', 'error');
+                return;
+            }
+            const { data, error } = await supabaseClient
+                .from('customer_accounts')
+                .select('*')
+                .or(`username.eq.${userInput},phone.eq.${userInput}`)
+                .maybeSingle();
+            if (error || !data || data.pass_hash !== btoa(passInput)) {
+                showToast('Sai tài khoản hoặc mật khẩu!', 'error');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(data));
+            closeAuthModal();
+            renderAuthBadge();
+            renderRecentTransactions();
+            showToast('Đăng nhập thành công!', 'success');
+        }
+
+        async function handleCustomerRegister(e) {
+            e.preventDefault();
+            const payload = {
+                full_name: document.getElementById('regFullName').value.trim(),
+                phone: document.getElementById('regPhone').value.trim(),
+                username: document.getElementById('regUsername').value.trim(),
+                email: document.getElementById('regEmail').value.trim(),
+                pass_hash: btoa(document.getElementById('regPass').value)
+            };
+            if (!supabaseClient) {
+                showToast('Chưa kết nối Supabase.', 'error');
+                return;
+            }
+            const { data, error } = await supabaseClient
+                .from('customer_accounts')
+                .insert([payload])
+                .select()
+                .single();
+            if (error) {
+                showToast('Đăng ký thất bại: ' + error.message, 'error');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(data));
+            closeAuthModal();
+            renderAuthBadge();
+            renderRecentTransactions();
+            showToast('Tạo tài khoản thành công!', 'success');
+        }
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            await pullAdminCredsFromSupabase();
+            await pullStaffCredsFromSupabase();
+            const adminCreds = getAdminCreds();
+            const staffCreds = getStaffCreds();
+            const u = document.getElementById('adminLoginUser').value.trim();
+            const p = document.getElementById('adminLoginPass').value;
+            const pin = document.getElementById('adminLoginPin').value.trim();
+            if (u === adminCreds.username && btoa(p) === adminCreds.passwordHash && pin === String(adminCreds.pin)) {
+                currentPanelRole = 'admin';
+                setPanelSession('admin', u);
+                closeAuthModal();
+                openAdminModal();
+                showToast('Đăng nhập Quản trị viên thành công!', 'success');
+            } else if (u === staffCreds.username && btoa(p) === staffCreds.passwordHash && pin === String(staffCreds.pin)) {
+                currentPanelRole = 'staff';
+                setPanelSession('staff', u);
+                closeAuthModal();
+                openStaffModal();
+                showToast('Đăng nhập Nhân viên duyệt đơn thành công!', 'success');
+            } else {
+                showToast('Sai thông tin Quản trị viên / Nhân viên!', 'error');
+            }
+        }
+
+        // =========================
+        // 8. QUẢN TRỊ VIÊN (ADMIN) & NHÂN VIÊN (STAFF)
+        // =========================
+        function openAdminModal() {
+            currentPanelRole = 'admin';
+            const modal = document.getElementById('adminModal');
+            modal.classList.remove('hidden');
+
+            switchAdminTab('orders');
+
+            document.getElementById('setBankName').value = storeSettings.bank_name;
+            document.getElementById('setBankBin').value = storeSettings.bank_bin;
+            document.getElementById('setBankAcc').value = storeSettings.bank_acc;
+            document.getElementById('setBankOwner').value = storeSettings.bank_owner;
+            document.getElementById('setPrefix').value = storeSettings.transfer_prefix;
+            document.getElementById('setMarquee').value = storeSettings.marquee_text;
+
+            const staffCreds = getStaffCreds();
+            const sUser = document.getElementById('newStaffUser');
+            if (sUser) sUser.value = staffCreds.username;
+
+            const sel = document.getElementById('adminGameSelect');
+            sel.innerHTML = GAMES.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+            renderAdminPackagesEditor();
+            renderAdminOrders();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.add('hidden');
+        }
+
+        function switchAdminTab(tab) {
+            const tabs = {
+                orders: ['admTabOrders', 'adminPanelOrders'],
+                packages: ['admTabPackages', 'adminPanelPackages'],
+                settings: ['admTabSettings', 'adminPanelSettings']
+            };
+            Object.entries(tabs).forEach(([key, [btnId, panelId]]) => {
+                const btn = document.getElementById(btnId);
+                const panel = document.getElementById(panelId);
+                if (!btn || !panel) return;
+                if (key === tab) {
+                    btn.className = 'px-4 py-3 border-b-2 border-rose-600 text-rose-600 whitespace-nowrap';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-4 py-3 border-b-2 border-transparent text-slate-600 whitespace-nowrap';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function renderAdminOrders() {
+            const tbody = document.getElementById('adminOrdersBody');
+            if (!tbody) return;
+            const visibleOrders = allTransactions.filter(t => t.status !== 'success');
+            if (visibleOrders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">Không có đơn chờ duyệt nào. (Đơn đã duyệt thành công sẽ tự ẩn và xóa sau 3 ngày)</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = visibleOrders.map(t => `
+                <tr>
+                    <td class="py-2.5 pr-2 font-mono font-bold">
+                        <div>${t.order_code}</div>
+                        <div class="text-[10px] font-normal text-slate-400">${t.created_at ? new Date(t.created_at).toLocaleString('vi-VN') : ''}</div>
+                    </td>
+                    <td class="py-2.5 pr-2">
+                        <div class="font-semibold">${t.buyer_fullname || t.buyer_username || 'Khách'}</div>
+                        <div class="text-[11px] text-slate-500">${t.buyer_phone || ''}</div>
+                    </td>
+                    <td class="py-2.5 pr-2">
+                        <div class="font-semibold">${t.game_name} - ${t.package_name}</div>
+                        <div class="text-[11px] font-mono text-slate-500">UID: ${t.player_id}</div>
+                    </td>
+                    <td class="py-2.5 pr-2 font-bold text-rose-600">${formatVND(t.amount)}</td>
+                    <td class="py-2.5 pr-2 font-semibold">${t.status === 'failed' ? '<span class="text-rose-600">Từ chối</span>' : '<span class="text-amber-600">Chờ duyệt</span>'}</td>
+                    <td class="py-2.5 space-x-1 whitespace-nowrap">
+                        <button onclick="updateOrderStatus('${t.id}', 'success')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Duyệt</button>
+                        <button onclick="updateOrderStatus('${t.id}', 'failed')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">Từ chối</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openStaffModal() {
+            currentPanelRole = 'staff';
+            document.getElementById('staffModal').classList.remove('hidden');
+            renderStaffOrders();
+        }
+
+        function closeStaffModal() {
+            document.getElementById('staffModal').classList.add('hidden');
+        }
+
+        function renderStaffOrders() {
+            const tbody = document.getElementById('staffOrdersBody');
+            if (!tbody) return;
+            const visibleOrders = allTransactions.filter(t => t.status !== 'success');
+            if (visibleOrders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">Không có đơn chờ duyệt nào. (Đơn đã duyệt thành công sẽ tự ẩn và xóa sau 3 ngày)</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = visibleOrders.map(t => `
+                <tr>
+                    <td class="py-2.5 pr-2 font-mono font-bold">${t.order_code}</td>
+                    <td class="py-2.5 pr-2">
+                        <div class="font-semibold">${t.buyer_fullname || t.buyer_username || 'Khách'}</div>
+                        <div class="text-[11px] text-slate-500">${t.buyer_phone || ''}</div>
+                    </td>
+                    <td class="py-2.5 pr-2">
+                        <div class="font-semibold">${t.game_name} - ${t.package_name}</div>
+                        <div class="text-[11px] font-mono text-slate-500">UID: ${t.player_id}</div>
+                    </td>
+                    <td class="py-2.5 pr-2 font-bold text-rose-600">${formatVND(t.amount)}</td>
+                    <td class="py-2.5 pr-2 font-semibold">${t.status === 'failed' ? '<span class="text-rose-600">Từ chối</span>' : '<span class="text-amber-600">Chờ duyệt</span>'}</td>
+                    <td class="py-2.5 space-x-1 whitespace-nowrap">
+                        <button onclick="updateOrderStatus('${t.id}', 'success')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Xác nhận</button>
+                        <button onclick="updateOrderStatus('${t.id}', 'failed')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">Từ chối</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateOrderStatus(orderId, status) {
+            if (!supabaseClient) return;
+            const { error } = await supabaseClient
+                .from('transactions')
+                .update({ status })
+                .eq('id', orderId);
+            if (error) {
+                showToast('Lỗi cập nhật đơn: ' + error.message, 'error');
+                return;
+            }
+            showToast(status === 'success' ? 'Đã duyệt đơn thành công!' : 'Đã từ chối đơn!', 'success');
+            await refreshTransactions();
+        }
+
+        function renderAdminPackagesEditor() {
+            const gameId = document.getElementById('adminGameSelect')?.value || 'lq';
+            const list = allPackages[gameId] || [];
+            const container = document.getElementById('adminPackagesList');
+            container.innerHTML = list.map((p, idx) => `
+                <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                    <input data-pkg-name="${idx}" value="${p.name}" placeholder="Tên gói" class="col-span-5 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                    <input data-pkg-price="${idx}" type="number" value="${p.price}" placeholder="Giá VND" class="col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                    <input data-pkg-bonus="${idx}" value="${p.bonus || ''}" placeholder="Nhãn" class="col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                    <button onclick="removePackageRow(${idx})" class="col-span-1 text-rose-600 font-bold text-xs">Xóa</button>
+                </div>
+            `).join('');
+        }
+
+        function addNewPackageRow() {
+            const gameId = document.getElementById('adminGameSelect')?.value || 'lq';
+            if (!allPackages[gameId]) allPackages[gameId] = [];
+            allPackages[gameId].push({ name: 'Gói Mới', price: 20000, bonus: 'MỚI' });
+            renderAdminPackagesEditor();
+        }
+
+        function removePackageRow(idx) {
+            const gameId = document.getElementById('adminGameSelect')?.value || 'lq';
+            if (!allPackages[gameId]) return;
+            allPackages[gameId].splice(idx, 1);
+            renderAdminPackagesEditor();
+        }
+
+        async function saveAdminPackages() {
+            const gameId = document.getElementById('adminGameSelect')?.value || 'lq';
+            const names = document.querySelectorAll('[data-pkg-name]');
+            const prices = document.querySelectorAll('[data-pkg-price]');
+            const bonuses = document.querySelectorAll('[data-pkg-bonus]');
+            const updated = [];
+            names.forEach((el, i) => {
+                updated.push({
+                    name: el.value.trim(),
+                    price: Number(prices[i].value || 0),
+                    bonus: bonuses[i].value.trim()
+                });
+            });
+            allPackages[gameId] = updated;
+            renderPackages();
+            if (supabaseClient) {
+                const { error } = await supabaseClient
+                    .from('game_packages')
+                    .upsert({ game_id: gameId, packages_json: updated }, { onConflict: 'game_id' });
+                if (error) {
+                    showToast('Lưu Supabase lỗi: ' + error.message, 'error');
+                    return;
+                }
+            }
+            showToast('Đã lưu bảng giá game!', 'success');
+        }
+
+        async function saveStoreSettings() {
+            const payload = {
+                id: 'main',
+                bank_name: document.getElementById('setBankName').value.trim(),
+                bank_bin: document.getElementById('setBankBin').value.trim(),
+                bank_acc: document.getElementById('setBankAcc').value.trim(),
+                bank_owner: document.getElementById('setBankOwner').value.trim(),
+                transfer_prefix: document.getElementById('setPrefix').value.trim(),
+                marquee_text: document.getElementById('setMarquee').value.trim(),
+                bank_enabled: true
+            };
+            storeSettings = payload;
+            applyStoreSettingsToUI();
+            if (supabaseClient) {
+                const { error } = await supabaseClient.from('store_settings').upsert(payload, { onConflict: 'id' });
+                if (error) {
+                    showToast('Lưu cài đặt lỗi: ' + error.message, 'error');
+                    return;
+                }
+            }
+            showToast('Đã lưu cài đặt cửa hàng!', 'success');
+        }
+
+        async function updateAdminCredentials() {
+            const u = document.getElementById('newAdminUser').value.trim();
+            const p = document.getElementById('newAdminPass').value;
+            const pin = document.getElementById('newAdminPin').value.trim();
+            if (!u || p.length < 6 || pin.length !== 6) {
+                showToast('Vui lòng nhập username, mật khẩu >= 6 ký tự và PIN 6 số!', 'warning');
+                return;
+            }
+            const newCreds = { username: u, passwordHash: btoa(p), pin };
+            localStorage.setItem(STORAGE_KEYS.ADMIN_CREDS, JSON.stringify(newCreds));
+            const ok = await saveAdminCredsToSupabase(newCreds);
+            if (ok) {
+                showToast('Đã cập nhật & đồng bộ tài khoản Admin lên Supabase!', 'success');
+            } else {
+                showToast('Đã lưu cục bộ (chưa đồng bộ được lên Supabase).', 'warning');
+            }
+        }
+
+        async function updateStaffCredentials() {
+            const u = document.getElementById('newStaffUser').value.trim();
+            const p = document.getElementById('newStaffPass').value;
+            const pin = document.getElementById('newStaffPin').value.trim();
+            if (!u || p.length < 6 || pin.length !== 6) {
+                showToast('Vui lòng nhập username nhân viên, mật khẩu >= 6 ký tự và PIN 6 số!', 'warning');
+                return;
+            }
+            const newCreds = { username: u, passwordHash: btoa(p), pin };
+            localStorage.setItem(STORAGE_KEYS.STAFF_CREDS, JSON.stringify(newCreds));
+            const ok = await saveStaffCredsToSupabase(newCreds);
+            if (ok) {
+                showToast('Đã cập nhật & đồng bộ tài khoản Nhân viên lên Supabase!', 'success');
+            } else {
+                showToast('Đã lưu cục bộ (chưa đồng bộ được lên Supabase).', 'warning');
+            }
+        }
+
+        // =========================
+        // 9. KHỞI TẠO
+        // =========================
+        document.getElementById('playerIdInput').addEventListener('input', updateOrderSummary);
+        window.onload = function () {
+            applyGameTheme(selectedGameId);
+            renderGames();
+            renderPackages();
+            renderAuthBadge();
+            renderPanelSessionBar();
+            renderRecentTransactions();
+            applyStoreSettingsToUI();
+            initSupabaseConnection();
+        };
+    </script>
+</body>
+</html>
